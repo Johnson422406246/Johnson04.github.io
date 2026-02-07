@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阿雄掌龙算法量化训练 | 金融科技精英课程</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0A1931;
+            --primary-blue: #185ADB;
+            --accent-gold: #FFC947;
+            --accent-teal: #0CC0DF;
+            --light-bg: #F8F9FA;
+            --medium-gray: #6C757D;
+            --dark-text: #212529;
+            --success: #28a745;
+            --danger: #dc3545;
+            --gradient-blue: linear-gradient(135deg, #185ADB 0%, #0CC0DF 100%);
+            --gradient-dark: linear-gradient(135deg, #0A1931 0%, #1E3A8A 100%);
+            --gradient-gold: linear-gradient(135deg, #FFC947 0%, #FFD700 100%);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --card-shadow-hover: 0 15px 40px rgba(10, 25, 49, 0.12);
+            --transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-blue);
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-teal);
+        }
+        
+        /* 顶部导航 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 25, 49, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 0;
+            z-index: 1000;
+            transition: var(--transition);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .navbar.scrolled {
+            padding: 15px 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            color: var(--accent-gold);
+            margin-right: 10px;
+            font-size: 2rem;
+        }
+        
+        .logo-text {
+            background: var(--gradient-gold);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 30px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: var(--transition);
+            position: relative;
+            padding: 5px 0;
+        }
+        
+        .nav-links a:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gold);
+            transition: var(--transition);
+        }
+        
+        .nav-links a:hover:after {
+            width: 100%;
+        }
+        
+        .cta-button {
+            background: var(--gradient-blue);
+            color: white;
+            padding: 12px 28px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px rgba(24, 90, 219, 0.3);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(24, 90, 219, 0.4);
+        }
+        
+        /* 英雄区域 */
+        .hero {
+            padding: 180px 0 120px;
+            background: var(--gradient-dark);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNIDQwIDAgTCAwIDAgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=');
+        }
+        
+        .hero-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            color: white;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #fff 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 600px;
+        }
+        
+        .stats-container {
+            display: flex;
+            margin-top: 50px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            margin-right: 60px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            display: block;
+            line-height: 1;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+        
+        /* 课程概览 */
+        .section {
+            padding: 100px 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .section-title h2:after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--accent-gold);
+            border-radius: 2px;
+        }
+        
+        .section-title p {
+            color: var(--medium-gray);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        /* 课程卡片 */
+        .course-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .course-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .course-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--card-shadow-hover);
+        }
+        
+        .course-card-header {
+            padding: 30px 30px 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+        }
+        
+        .course-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-blue);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            color: white;
+            font-size: 1.8rem;
+        }
+        
+        .course-card-title h3 {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+        
+        .course-card-title span {
+            color: var(--accent-teal);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .course-card-body {
+            padding: 25px 30px 30px;
+        }
+        
+        .course-modules {
+            list-style: none;
+            margin-bottom: 25px;
+        }
+        
+        .course-modules li {
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .course-modules li:last-child {
+            border-bottom: none;
+        }
+        
+        .module-icon {
+            color: var(--accent-gold);
+            margin-right: 12px;
+            margin-top: 3px;
+            font-size: 0.9rem;
+        }
+        
+        .module-content {
+            flex: 1;
+        }
+        
+        .module-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary-dark);
+        }
+        
+        .module-desc {
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .course-duration {
+            display: flex;
+            align-items: center;
+            color: var(--medium-gray);
+            font-size: 0.9rem;
+        }
+        
+        .course-duration i {
+            margin-right: 8px;
+            color: var(--accent-teal);
+        }
+        
+        /* 时间线部分 */
+        .timeline-section {
+            background: var(--primary-dark);
+            padding: 100px 0;
+            position: relative;
+        }
+        
+        .timeline-section:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNIDQwIDAgTCAwIDAgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDMpIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=');
+        }
+        
+        .timeline-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .timeline-title {
+            text-align: center;
+            margin-bottom: 70px;
+        }
+        
+        .timeline-title h2 {
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .timeline-title p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .timeline {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .timeline:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .timeline-item {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 60px;
+            position: relative;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+        
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        
+        .timeline-content {
+            width: 45%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+        
+        .timeline-content:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-teal);
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: var(--gradient-gold);
+            border-radius: 50%;
+            border: 4px solid var(--primary-dark);
+            z-index: 2;
+        }
+        
+        .timeline-week {
+            display: inline-block;
+            background: var(--gradient-blue);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .timeline-content h3 {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .timeline-content p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        /* 团队展示 */
+        .team-section {
+            padding: 100px 0;
+            background: white;
+        }
+        
+        .team-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .team-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--card-shadow-hover);
+        }
+        
+        .team-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--gradient-blue);
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        .team-name {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            margin-bottom: 5px;
+        }
+        
+        .team-role {
+            color: var(--accent-teal);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        
+        .team-desc {
+            color: var(--medium-gray);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        /* 收益展示 */
+        .earnings-section {
+            padding: 100px 0;
+            background: var(--gradient-dark);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .earnings-section:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNIDQwIDAgTCAwIDAgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMDUpIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=');
+        }
+        
+        .earnings-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+        
+        .earnings-title {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .earnings-subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 50px;
+        }
+        
+        .earnings-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        
+        .earning-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+        
+        .earning-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--accent-gold);
+            transform: translateY(-5px);
+        }
+        
+        .earning-icon {
+            font-size: 2.5rem;
+            color: var(--accent-gold);
+            margin-bottom: 20px;
+        }
+        
+        .earning-amount {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .earning-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+        
+        .target-text {
+            color: var(--accent-gold);
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-top: 30px;
+        }
+        
+        /* 页脚 */
+        .footer {
+            background: var(--primary-dark);
+            padding: 80px 0 40px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .footer-about {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            max-width: 300px;
+        }
+        
+        .footer-links h3 {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .footer-links ul {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: var(--accent-gold);
+            padding-left: 5px;
+        }
+        
+        .footer-contact h3 {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+        
+        .contact-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .contact-info i {
+            color: var(--accent-teal);
+            margin-right: 10px;
+            width: 20px;
+        }
+        
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2.2rem;
+            }
+            
+            .timeline:before {
+                left: 30px;
+            }
+            
+            .timeline-item {
+                flex-direction: row !important;
+                justify-content: flex-start;
+            }
+            
+            .timeline-content {
+                width: calc(100% - 80px);
+                margin-left: 80px;
+            }
+            
+            .timeline-dot {
+                left: 30px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 0;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero {
+                padding: 150px 0 80px;
+            }
+            
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .section {
+                padding: 70px 0;
+            }
+            
+            .section-title h2 {
+                font-size: 1.8rem;
+            }
+            
+            .course-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-container {
+                justify-content: space-between;
+            }
+            
+            .stat-item {
+                margin-right: 20px;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+        
+        /* 动画 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="#" class="logo">
+                <i class="fas fa-chart-line logo-icon"></i>
+                <span class="logo-text">阿雄掌龙</span>
+            </a>
+            
+            <ul class="nav-links">
+                <li><a href="#overview">课程概览</a></li>
+                <li><a href="#curriculum">课程大纲</a></li>
+                <li><a href="#timeline">学习路径</a></li>
+                <li><a href="#team">导师团队</a></li>
+                <li><a href="#earnings">收益目标</a></li>
+                <li><a href="#contact">联系我们</a></li>
+            </ul>
+            
+            <a href="#contact" class="cta-button">立即报名</a>
+        </div>
+    </nav>
+
+    <!-- 英雄区域 -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title fade-in-up">算法量化交易精英训练营</h1>
+                <p class="hero-subtitle fade-in-up">金融科技时代最具价值的投资 - 掌握算法交易核心技术，从零到精通，打造百亿级量化团队</p>
+                <a href="#curriculum" class="cta-button fade-in-up" style="margin-top: 20px; display: inline-block;">探索课程</a>
+                
+                <div class="stats-container fade-in-up">
+                    <div class="stat-item">
+                        <span class="stat-number">12</span>
+                        <span class="stat-label">周强化训练</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">1000+</span>
+                        <span class="stat-label">小时实战</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">15</span>
+                        <span class="stat-label">个核心策略</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">1000万+</span>
+                        <span class="stat-label">年收入目标</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 课程概览 -->
+    <section class="section" id="overview">
+        <div class="section-title">
+            <h2>课程体系概览</h2>
+            <p>系统化、实战化的金融科技课程体系，覆盖量化交易全流程</p>
+        </div>
+        
+        <div class="course-cards">
+            <!-- 卡片1 -->
+            <div class="course-card fade-in-up">
+                <div class="course-card-header">
+                    <div class="course-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="course-card-title">
+                        <h3>交易基础入门知识</h3>
+                        <span>第1-2周 · 基础模块</span>
+                    </div>
+                </div>
+                <div class="course-card-body">
+                    <ul class="course-modules">
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">K线多周期基础知识</div>
+                                <div class="module-desc">深度解析K线结构，多周期分析体系建立，成交量与价格关系</div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">K线多指标基础应用</div>
+                                <div class="module-desc">趋势类、震荡类、成交量指标综合应用与组合策略</div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">算法主图副图多指标应用</div>
+                                <div class="module-desc">主图/副图算法指标开发，算法交易信号生成与回测系统</div>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="course-duration">
+                        <i class="far fa-clock"></i>
+                        <span>40小时理论 + 20小时实战</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 卡片2 -->
+            <div class="course-card fade-in-up">
+                <div class="course-card-header">
+                    <div class="course-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="course-card-title">
+                        <h3>交易所平台与工具流</h3>
+                        <span>第3-4周 · 平台模块</span>
+                    </div>
+                </div>
+                <div class="course-card-body">
+                    <ul class="course-modules">
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">交易所注册与安全体系</div>
+                                <div class="module-desc">全球主流交易所对比，账户安全设置，出入金全流程操作</div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">MT4/MT5平台深度应用</div>
+                                <div class="module-desc">手工/量化/算法交易功能模块，MQL4/MQL5编程基础</div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">工具流生态系统构建</div>
+                                <div class="module-desc">风控面板+自动化机房+订单流软件+交易基础设施搭建</div>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="course-duration">
+                        <i class="far fa-clock"></i>
+                        <span>35小时理论 + 25小时实战</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 卡片3 -->
+            <div class="course-card fade-in-up">
+                <div class="course-card-header">
+                    <div class="course-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="course-card-title">
+                        <h3>交易逻辑与风控管理</h3>
+                        <span>第5-8周 · 核心模块</span>
+                    </div>
+                </div>
+                <div class="course-card-body">
+                    <ul class="course-modules">
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">15个趋势延续信号</div>
+                                <div class="module-desc">订单流原理、时区系统、算法通道、斐波那契、谐波理论等</div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">技术面与消息面共振</div>
+                                <div class="module-desc">交易方向框架识别，消息面资源深度应用，AI工具辅助</div>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-chevron-right module-icon"></i>
+                            <div class="module-content">
+                                <div class="module-title">风控管理体系</div>
+                                <div class="module-desc">仓位管理、母鸡+小鸡模型、损失厌恶策略、心态管理</div>
+                            </div>
+                        </li>
+                    </ul>
+                    <div class="course-duration">
+                        <i class="far fa-clock"></i>
+                        <span>60小时理论 + 60小时实战</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 时间线 -->
+    <section class="timeline-section" id="timeline">
+        <div class="timeline-container">
+            <div class="timeline-title">
+                <h2>12周系统化学习路径</h2>
+                <p>从基础到精通，循序渐进掌握量化交易核心技术</p>
+            </div>
+            
+            <div class="timeline">
+                <!-- 第1阶段 -->
+                <div class="timeline-item fade-in-up">
+                    <div class="timeline-content">
+                        <span class="timeline-week">第1-2周</span>
+                        <h3>交易基础入门</h3>
+                        <p>掌握K线多周期分析、技术指标应用、算法指标开发基础。建立量化交易思维框架，完成第一个简单交易策略。</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <!-- 第2阶段 -->
+                <div class="timeline-item fade-in-up">
+                    <div class="timeline-content">
+                        <span class="timeline-week">第3-4周</span>
+                        <h3>平台与工具流</h3>
+                        <p>熟悉主流交易所操作，掌握MT4/MT5平台高级功能，搭建个人交易工具流系统，完成模拟账户实战训练。</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <!-- 第3阶段 -->
+                <div class="timeline-item fade-in-up">
+                    <div class="timeline-content">
+                        <span class="timeline-week">第5-8周</span>
+                        <h3>核心交易逻辑</h3>
+                        <p>深入学习15个趋势延续信号，掌握订单流分析、时区交易、算法通道等技术，建立完整的交易决策体系。</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <!-- 第4阶段 -->
+                <div class="timeline-item fade-in-up">
+                    <div class="timeline-content">
+                        <span class="timeline-week">第9-10周</span>
+                        <h3>量化团队构建</h3>
+                        <p>学习风控员、交易员、策略分析师分工协作，掌握团队管理技巧，模拟量化基金运作模式。</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                
+                <!-- 第5阶段 -->
+                <div class="timeline-item fade-in-up">
+                    <div class="timeline-content">
+                        <span class="timeline-week">第11-12周</span>
+                        <h3>商业变现路径</h3>
+                        <p>学习量化交易商业模式，打造个人品牌，掌握资金募集、团队扩张、品牌营销等商业化技能。</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 团队展示 -->
+    <section class="team-section" id="team">
+        <div class="section-title">
+            <h2>顶级导师团队</h2>
+            <p>汇聚金融科技领域顶尖专家，10年以上实战经验</p>
+        </div>
+        
+        <div class="team-cards">
+            <!-- 导师1 -->
+            <div class="team-card fade-in-up">
+                <div class="team-avatar">雄</div>
+                <h3 class="team-name">阿雄</h3>
+                <div class="team-role">首席导师 · 策略总监</div>
+                <p class="team-desc">10年量化交易经验，管理资金超1亿美元，孵化交易员超500人。精通算法交易系统开发与量化策略研发。</p>
+            </div>
+            
+            <!-- 导师2 -->
+            <div class="team-card fade-in-up">
+                <div class="team-avatar">陈</div>
+                <h3 class="team-name">陈博士</h3>
+                <div class="team-role">技术导师 · 系统架构师</div>
+                <p class="team-desc">前顶级量化基金技术负责人，擅长高频交易系统开发，精通Python、C++、MQL等编程语言。</p>
+            </div>
+            
+            <!-- 导师3 -->
+            <div class="team-card fade-in-up">
+                <div class="team-avatar">李</div>
+                <h3 class="team-name">李总监</h3>
+                <div class="team-role">风控导师 · 合规专家</div>
+                <p class="team-desc">持牌金融机构风控总监，10年风控管理经验，精通机构级风控系统搭建与合规管理。</p>
+            </div>
+            
+            <!-- 导师4 -->
+            <div class="team-card fade-in-up">
+                <div class="team-avatar">王</div>
+                <h3 class="team-name">王总</h3>
+                <div class="team-role">商业导师 · 资管创始人</div>
+                <p class="team-desc">成功创办多家量化资管公司，管理规模超5亿美元，精通资金募集、团队管理与商业变现。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 收益展示 -->
+    <section class="earnings-section" id="earnings">
+        <div class="earnings-container">
+            <h2 class="earnings-title fade-in-up">收益目标与实现路径</h2>
+            <p class="earnings-subtitle fade-in-up">清晰的可量化目标，系统化的实现路径，从交易技术到商业变现的完整闭环</p>
+            
+            <div class="earnings-cards">
+                <div class="earning-card fade-in-up">
+                    <i class="fas fa-user-graduate earning-icon"></i>
+                    <div class="earning-amount">1000+</div>
+                    <div class="earning-label">量化超级个体孵化</div>
+                </div>
+                
+                <div class="earning-card fade-in-up">
+                    <i class="fas fa-chart-line earning-icon"></i>
+                    <div class="earning-amount">100+</div>
+                    <div class="earning-label">量化界KOL培养</div>
+                </div>
+                
+                <div class="earning-card fade-in-up">
+                    <i class="fas fa-money-bill-wave earning-icon"></i>
+                    <div class="earning-amount">100万$</div>
+                    <div class="earning-label">单个团队管理规模</div>
+                </div>
+                
+                <div class="earning-card fade-in-up">
+                    <i class="fas fa-trophy earning-icon"></i>
+                    <div class="earning-amount">1000万+</div>
+                    <div class="earning-label">年收入目标</div>
+                </div>
+            </div>
+            
+            <div class="target-text fade-in-up">
+                "每个团队100万美金规模 · 一起年入1000万！"
+            </div>
+            
+            <a href="#contact" class="cta-button fade-in-up" style="margin-top: 40px; display: inline-block;">加入精英计划</a>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer" id="contact">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-about">
+                    <div class="footer-logo">阿雄掌龙量化</div>
+                    <p>专注于算法量化交易培训与团队孵化，致力于培养金融科技时代的顶级量化交易人才，打造百亿级量化交易生态。</p>
+                </div>
+                
+                <div class="footer-links">
+                    <h3>快速链接</h3>
+                    <ul>
+                        <li><a href="#overview">课程概览</a></li>
+                        <li><a href="#curriculum">课程大纲</a></li>
+                        <li><a href="#timeline">学习路径</a></li>
+                        <li><a href="#team">导师团队</a></li>
+                        <li><a href="#earnings">收益目标</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-contact">
+                    <h3>联系我们</h3>
+                    <div class="contact-info">
+                        <i class="fas fa-phone-alt"></i>
+                        <span>138-XXXX-XXXX</span>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-envelope"></i>
+                        <span>contact@axiongquant.com</span>
+                    </div>
+                    <div class="contact-info">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>深圳市南山区金融科技大厦</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>© 2023 阿雄掌龙算法量化训练. 保留所有权利. | 金融科技精英培养计划</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // 滚动动画
+        function checkScroll() {
+            const elements = document.querySelectorAll('.fade-in-up');
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (elementTop < windowHeight - 100) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        }
+        
+        // 初始设置所有动画元素
+        document.querySelectorAll('.fade-in-up').forEach(element => {
+            element.style.opacity = '0';
+            element.style.transform = 'translateY(30px)';
+            element.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+        });
+        
+        // 监听滚动事件
+        window.addEventListener('scroll', checkScroll);
+        window.addEventListener('load', checkScroll);
+        
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // 页面加载动画
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+            
+            checkScroll();
+        });
+        
+        // 添加金融数据动态效果
+        function updateStats() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.textContent.replace('+', ''));
+                let current = 0;
+                const increment = target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.floor(current) + (stat.textContent.includes('+') ? '+' : '');
+                }, 30);
+            });
+        }
+        
+        // 当英雄区域进入视口时触发数字动画
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    updateStats();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        const heroSection = document.querySelector('.hero');
+        if (heroSection) {
+            observer.observe(heroSection);
+        }
+    </script>
+</body>
+</html>
